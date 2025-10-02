@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý User và Role</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-users"></i> Hệ thống quản lý User và Role</h1>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('roles')">
+                <i class="fas fa-user-tag"></i> Quản lý Role
+            </button>
+            <button class="tab-button" onclick="showTab('users')">
+                <i class="fas fa-users"></i> Quản lý User
+            </button>
+            <button class="tab-button" onclick="showTab('activate')">
+                <i class="fas fa-user-check"></i> Kích hoạt User
+            </button>
+        </div>
+
+        <!-- ROLE MANAGEMENT TAB -->
+        <div id="roles" class="tab-content active">
+            <div class="section">
+                <h2><i class="fas fa-plus-circle"></i> Thêm Role mới</h2>
+                <form id="roleForm" class="form-grid">
+                    <div class="form-group">
+                        <label for="roleName">Tên Role *</label>
+                        <input type="text" id="roleName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roleDescription">Mô tả</label>
+                        <textarea id="roleDescription" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Lưu Role
+                    </button>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2><i class="fas fa-list"></i> Danh sách Role</h2>
+                <div id="rolesList" class="data-table"></div>
+            </div>
+        </div>
+
+        <!-- USER MANAGEMENT TAB -->
+        <div id="users" class="tab-content">
+            <div class="section">
+                <h2><i class="fas fa-user-plus"></i> Thêm User mới</h2>
+                <form id="userForm" class="form-grid">
+                    <div class="form-group">
+                        <label for="username">Username *</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password *</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fullName">Họ tên</label>
+                        <input type="text" id="fullName">
+                    </div>
+                    <div class="form-group">
+                        <label for="avatarUrl">Avatar URL</label>
+                        <input type="url" id="avatarUrl">
+                    </div>
+                    <div class="form-group">
+                        <label for="userRole">Role *</label>
+                        <select id="userRole" required>
+                            <option value="">Chọn Role</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Lưu User
+                    </button>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2><i class="fas fa-search"></i> Tìm kiếm và danh sách User</h2>
+                <div class="search-bar">
+                    <input type="text" id="searchUsers" placeholder="Tìm theo username hoặc họ tên...">
+                    <button onclick="searchUsers()" class="btn btn-secondary">
+                        <i class="fas fa-search"></i> Tìm kiếm
+                    </button>
+                </div>
+                <div id="usersList" class="data-table"></div>
+            </div>
+        </div>
+
+        <!-- USER ACTIVATION TAB -->
+        <div id="activate" class="tab-content">
+            <div class="section">
+                <h2><i class="fas fa-user-check"></i> Kích hoạt User</h2>
+                <form id="activateForm" class="form-grid">
+                    <div class="form-group">
+                        <label for="activateEmail">Email *</label>
+                        <input type="email" id="activateEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="activateUsername">Username *</label>
+                        <input type="text" id="activateUsername" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" onclick="verifyUser()" class="btn btn-secondary">
+                            <i class="fas fa-check-circle"></i> Kiểm tra thông tin
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-user-check"></i> Kích hoạt User
+                        </button>
+                    </div>
+                </form>
+                <div id="verifyResult" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- EDIT MODALS -->
+        <div id="editRoleModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('editRoleModal')">&times;</span>
+                <h2><i class="fas fa-edit"></i> Chỉnh sửa Role</h2>
+                <form id="editRoleForm">
+                    <input type="hidden" id="editRoleId">
+                    <div class="form-group">
+                        <label for="editRoleName">Tên Role *</label>
+                        <input type="text" id="editRoleName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editRoleDescription">Mô tả</label>
+                        <textarea id="editRoleDescription" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Cập nhật
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="editUserModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('editUserModal')">&times;</span>
+                <h2><i class="fas fa-edit"></i> Chỉnh sửa User</h2>
+                <form id="editUserForm">
+                    <input type="hidden" id="editUserId">
+                    <div class="form-group">
+                        <label for="editUserUsername">Username *</label>
+                        <input type="text" id="editUserUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editUserEmail">Email *</label>
+                        <input type="email" id="editUserEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editUserFullName">Họ tên</label>
+                        <input type="text" id="editUserFullName">
+                    </div>
+                    <div class="form-group">
+                        <label for="editUserAvatarUrl">Avatar URL</label>
+                        <input type="url" id="editUserAvatarUrl">
+                    </div>
+                    <div class="form-group">
+                        <label for="editUserRole">Role *</label>
+                        <select id="editUserRole" required>
+                            <option value="">Chọn Role</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editUserStatus">Trạng thái</label>
+                        <select id="editUserStatus">
+                            <option value="false">Chưa kích hoạt</option>
+                            <option value="true">Đã kích hoạt</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Cập nhật
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
